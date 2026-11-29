@@ -1,6 +1,8 @@
 ---
 title: "07_analysis_3"
-format: html
+format:
+  html:
+    embed-resources: true
 editor: visual
 ---
 
@@ -27,6 +29,8 @@ cancer_data_d1 <- cancer_data_augmented |>
     scale_fill_viridis_d()
 ```
 ```{R}
+#| eval: false
+
 # age groups are of different sizes. Look at the relative distribution 
   ggplot(data = without_NA,
        mapping = aes(x = age_group,
