@@ -12,7 +12,7 @@
 
 ## Presentation link
 
-(link)
+View the presentation slides [here](https://raw.githack.com/rforbiodatascience26/group_17_project/refs/heads/main/doc/presentation.html)
 
 
 ## Dataset
