@@ -6,21 +6,23 @@ format:
 editor: visual
 ---
 
-## Clean data
+# Clean
 
-### Load libraries
+## Load libraries and data
 
 ```{R}
 library("tidyverse")
+
+prostate_cancer <- read_csv(file = "../data/01_cancer_data.csv", 
+                        show_col_types = FALSE)
 ```
 
-### Rename columns
+## Rename columns
+
+Columns are renamed for better description
 
 ```{R}
-prostate_cancer <- read_csv(file = "../data/01_cancer_data.csv", 
-                        show_col_types = FALSE) |> 
-  
-# Columns are renamed for better description
+prostate_cancer |>
   rename(
   patient_num = patno,
   estrogen_treatment = rx,
@@ -39,7 +41,7 @@ prostate_cancer <- read_csv(file = "../data/01_cancer_data.csv",
   )
 ```
 
-### Unpack status column
+## Unpack status column
 
 ```{R}
 cancer_data_c1 <- prostate_cancer |>
@@ -51,7 +53,7 @@ separate_wider_delim(
 )
 ```
 
-### Replace non-descriptive abbreviations
+## Replace non-descriptive abbreviations
 
 ```{R}
 cancer_data_c2 <- cancer_data_c1 |>
@@ -67,11 +69,11 @@ cancer_data_c2 <- cancer_data_c1 |>
   )
 ```
 
-### Data split
+## Data split
+
+Splited the cleaned dataset by patient attributes, and treatment outcomes, linked by patient number.
 
 ```{R}
-# Split the cleaned dataset by patient attributes, and treatment outcomes, linked by patient number.
-
 patient_baseline <- cancer_data_c2 |>
   select(
     patient_num, 
@@ -100,7 +102,7 @@ treatment_outcomes <- cancer_data_c2 |>
   )
 ```
 
-### Storing files
+## Storing files
 
 ```{R}
 write_csv(x = patient_baseline, file = "../data/02_patient_baseline_clean.csv")

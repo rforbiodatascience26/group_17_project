@@ -6,6 +6,8 @@ format:
 editor: visual
 ---
 
+# Augment
+
 ## Load libraries and data
 
 ```{r}
@@ -18,11 +20,11 @@ treatment_outcomes_clean <- read_csv(file = "../data/02_treatment_outcomes_clean
                         show_col_types = FALSE)
 ```
 
-### Blood pressure
+## Blood pressure
+
+Systolic and diastolic blood pressure was recorded in units of 10 mmHg (a historical shorthand convention). Columns are converted to mmHg.
 
 ```{r}
-# Systolic and Diastolic blood pressure was recorded in units of 10 mmHg (a historical shorthand convention). Columns are converted to mmHg.
-
 patient_baseline_a1 <- patient_baseline_clean |>
   mutate(
     systolic_bp_10 = systolic_bp_10 * 10,
@@ -42,11 +44,11 @@ patient_baseline_a1 <- patient_baseline_a1 |> mutate(
 )
 ```
 
-### Age group
+## Age group
+
+Age groups were created. Based on the data, three categories were proposed: \<65, 65-74 and \>75.
 
 ```{r}
-#Age groups were created. Based on the data, three categories were proposed: <65, 65-74 and >75.
-
 patient_baseline_a2 <- patient_baseline_a1 |>
   mutate(
     age_group = case_when(
@@ -60,37 +62,33 @@ patient_baseline_a2 <- patient_baseline_a1 |>
            .after = age)
 ```
 
-### Pulse pressure (PP)
+## Pulse pressure (PP)
+
+The pulse pressure (PP) was calculated according to the following formula, Pulse Pressure = Systolic Blood Pressure – Diastolic Blood Pressure, as given by Homan, T. D., Bordes, S. J., & Cichowski, E. (2023, July 10). Physiology, pulse pressure. In StatPearls. StatPearls Publishing. <https://www.ncbi.nlm.nih.gov/books/NBK482408/>
 
 ```{r}
-# The pulse pressure (PP) was calculated according to the following formula,
-# Pulse Pressure = Systolic Blood Pressure – Diastolic Blood Pressure,
-# as given by Homan, T. D., Bordes, S. J., & Cichowski, E. (2023, July 10). Physiology, pulse pressure. In StatPearls. StatPearls Publishing. https://www.ncbi.nlm.nih.gov/books/NBK482408/ 
-
 patient_baseline_a3 <- patient_baseline_a2 |>
   mutate(pulse_pressure = systolic_bp - diastolic_bp) |>
   relocate(pulse_pressure,
            .after = diastolic_bp)
 ```
 
-### Mean arterial pressure (MAP)
+## Mean arterial pressure (MAP)
+
+The mean arterial pressure (MAP) was calculated according to the following formula, MAP = DP + 1/3 \* (PP), as given by DeMers, D., & Wachs, D. (2023, April 10). Physiology, mean arterial pressure. In StatPearls. StatPearls Publishing. <https://www.ncbi.nlm.nih.gov/books/NBK538226/>
 
 ```{r}
-# The mean arterial pressure (MAP) was calculated according to the following formula,
-# MAP = DP + 1/3 * (PP),
-# as given by DeMers, D., & Wachs, D. (2023, April 10). Physiology, mean arterial pressure. In StatPearls. StatPearls Publishing. https://www.ncbi.nlm.nih.gov/books/NBK538226/
-
 patient_baseline_a4 <- patient_baseline_a3 |>
   mutate(mean_arterial_pressure = diastolic_bp + (1/3 * pulse_pressure) ) |>
   relocate(mean_arterial_pressure,
            .after = pulse_pressure)
 ```
 
-### Death cause categories
+## Death cause categories
+
+The death cause variable covers 9 different categories and contains NAs for patients still alive. Some of the death causes are highly related and can be grouped together for a more concise and biologically relevant variable. For example, "heart or vascular", "cerebrovascular", "pulmonary embolus" and "respiratory disease" are all very interconnected within the cardiorespiratory system, meaning they cannot be viewed as fully independent and separate causes in a clinical setting. Furthermore, we are not interested in looking at the difference between the individual cardiorespiratory causes, but rather between cardiorespiratory causes and prostatic cancer. Therefore, a new column is created where they are grouped together under the new category "cardiorespiratory disease". Also, the two categories of "other specific non-ca" and "unspecified non-cancer" will be grouped together as "other non-ca". In total, this gives us the new categories "prostatic cancer", "cardiorespiratory disease", "other cancer", "other non-cancer" and "unknown cause". Patients that are still alive continue to be marked with NAs in this column.
 
 ```{r}
-# The death cause variable covers 9 different categories and contains NAs for patients still alive. Some of the death causes are highly related and can be grouped together for a more concise and biologically relevant variable. For example, "heart or vascular", "cerebrovascular", "pulmonary embolus" and "respiratory disease" are all very interconnected within the cardiorespiratory system, meaning they cannot be viewed as fully independent and separate causes in a clinical setting. Furthermore, we are not interested in looking at the difference between the individual cardiorespiratory causes, but rather between cardiorespiratory causes and prostatic cancer. Therefore, a new column is created where they are grouped together under the new category "cardiorespiratory disease". Also, the two categories of "other specific non-ca" and "unspecified non-cancer" will be grouped together as "other non-ca". In total, this gives us the new categories "prostatic cancer", "cardiorespiratory disease", "other cancer", "other non-cancer" and "unknown cause". Patients that are still alive continue to be marked with NAs in this column.
-
 treatment_outcomes_a1 <- treatment_outcomes_clean |>
   mutate(
     death_cause_simp = case_when(
@@ -102,10 +100,11 @@ treatment_outcomes_a1 <- treatment_outcomes_clean |>
 
 ```
 
-### Inspecting columns range
+## Inspecting columns range
+
+When inspecting some column values, there is a huge difference in values. We might need to transform it later on.
 
 ```{r}
-# When inspecting some column values, there is a huge difference in values. We might need to transform it later on.
 patient_baseline_a4 |>
   summarise(
     min = min(prostatic_acid_phosphatase),
@@ -113,11 +112,11 @@ patient_baseline_a4 |>
   )
 ```
 
-### Data merge
+## Data merge
+
+Since both data frames were split from the same original file, they contain the same patient numbers, so full_join() works, but also inner_join(), for example.
 
 ```{r}
-# Since both data frames were split from the same original file, they contain the same patient numbers, so full_join() works, but also inner_join(), for example.
-
 cancer_data_augmented <- patient_baseline_a4 |>
   full_join(treatment_outcomes_a1, by = "patient_num")
 
