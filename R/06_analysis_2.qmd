@@ -4,6 +4,10 @@ format: html
 editor: visual
 ---
 
+# Overall survival
+
+## How does estrogen treatment dose affect overall survival in prostate cancer patients?
+
 ## Load libraries and data
 
 ```{r}
@@ -15,7 +19,9 @@ cancer_data_augmented <- read_csv(file = "../data/03_cancer_data_augmented.csv",
                         show_col_types = FALSE)
 ```
 
-### Kaplan-Meier survival estimate
+## Kaplan-Meier survival estimate
+
+Get what fraction of patients remain alive upon time for each treatment.
 
 ```{r}
 # Comes from https://www.emilyzabor.com/survival-analysis-in-r.html
@@ -36,6 +42,81 @@ surv_data <- surv_fit |>
 
 surv_data |>
   ggplot(aes(x = time, y = estimate, colour = strata)) +
-  geom_step()
+  geom_step() +
+  labs(title = "Overall survival by estrogen treatment",
+       x = "Follow-up time (months)",
+       y = "Survival probability",
+       colour = "Treatment", 
+       fill = "Treatment") +
+  theme(legend.position = "bottom",
+        panel.grid.minor = element_blank())
   
+```
+
+Survival curve comparing only 1mg estrogen treatment with placebo
+
+```{r}
+surv_data |>
+  filter(strata %in% c("estrogen_treatment=placebo",
+                       "estrogen_treatment=1.0 mg estrogen")) |>
+  ggplot(aes(x = time, y = estimate, colour = strata)) +
+  geom_step() +
+  labs(title = "Overall survival: 1.0 mg estrogen vs placebo",
+       x = "Follow-up time (months)",
+       y = "Survival probability",
+       colour = "Treatment") +
+  scale_colour_discrete(labels = c("1.0 mg estrogen", "Placebo")) +
+  theme(legend.position = "bottom",
+        panel.grid.minor = element_blank())
+```
+
+### 
+
+## Comparing survival between treatment groups
+
+Statistic test to check survival curves difference across treatments. Commonly known also as log-rank test. Compares expected vs observed deaths in a chi-square test.
+
+```{r}
+survdiff(Surv(follow_up_months, event) ~ estrogen_treatment,
+         data = cancer_data_augmented)
+```
+
+Survival differs significantly across the four tested treatments. However, this is a global test. The number of observed deaths for 1 mg estrogen treatment is way lower than the expected, suggesting a positive effect.
+
+However, this is a global test. To check if 1mg estrogen has significant differences with other treatments, a pairwise log-rank test can be used.
+
+```{r}
+library(survminer)
+
+pairwise_survdiff(Surv(follow_up_months, event) ~ estrogen_treatment,
+                  data = cancer_data_augmented,
+                  p.adjust.method = "BH")
+```
+
+1mg estrogen treatment differs from both placebo and the rest of the estrogen treatment concentrations.
+
+## Cox model
+
+Measure how strongly each estrogen dose changes the risk of death compared to placebo.
+
+```{r}
+cancer_data_augmented <- cancer_data_augmented |>
+  mutate(
+    estrogen_treatment = relevel(factor(estrogen_treatment), ref = "placebo")
+  )
+
+cox_adj <- coxph(
+  Surv(follow_up_months, event) ~ estrogen_treatment + strata(age_group) + stage + weight,
+  data = cancer_data_augmented
+)
+
+tidy(cox_adj, exponentiate = TRUE, conf.int = TRUE)
+```
+
+The estimate in the table refers to the hazard ratio of death than placebo. An HR \<1 suggests better survival than placebo; HR \>1 suggest worse survival than placebo. Cox adjusted model was used so age, stage and weight factors, that usually predict death were also included.
+
+Finally, a proportional hazards test is done to check if the hazard ratios for each predictor stay roughly constant over follow-up time. All p-values are above 0.05, showing no difference.
+
+```{r}
+cox.zph(cox_adj)
 ```
