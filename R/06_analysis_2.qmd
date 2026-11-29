@@ -14,6 +14,7 @@ editor: visual
 library("tidyverse")
 library("survival")
 library("broom")
+library("survminer")
 
 cancer_data_augmented <- read_csv(file = "../data/03_cancer_data_augmented.csv", 
                         show_col_types = FALSE)
@@ -48,8 +49,8 @@ surv_data |>
        y = "Survival probability",
        colour = "Treatment", 
        fill = "Treatment") +
-  theme(legend.position = "bottom",
-        panel.grid.minor = element_blank())
+  scale_colour_discrete(labels = c("0.2 mg estrogen", "1.0 mg estrogen", "5.0 mg estrogen", "Placebo")) +
+  theme(legend.position = "bottom")
   
 ```
 
@@ -66,8 +67,7 @@ surv_data |>
        y = "Survival probability",
        colour = "Treatment") +
   scale_colour_discrete(labels = c("1.0 mg estrogen", "Placebo")) +
-  theme(legend.position = "bottom",
-        panel.grid.minor = element_blank())
+  theme(legend.position = "bottom")
 ```
 
 ### 
@@ -81,12 +81,10 @@ survdiff(Surv(follow_up_months, event) ~ estrogen_treatment,
          data = cancer_data_augmented)
 ```
 
-Survival differs significantly across the four tested treatments. However, this is a global test. The number of observed deaths for 1 mg estrogen treatment is way lower than the expected, suggesting a positive effect.
-
-However, this is a global test. To check if 1mg estrogen has significant differences with other treatments, a pairwise log-rank test can be used.
+Survival differs significantly across the four tested treatments. However, this is a global test. The number of observed deaths for 1 mg estrogen treatment is way lower than the expected, suggesting a positive effect. However, this is a global test. To check if 1mg estrogen has significant differences with other treatments, a pairwise log-rank test can be used.
 
 ```{r}
-library(survminer)
+# From https://rpkgs.datanovia.com/survminer/index.html, using surminer package.
 
 pairwise_survdiff(Surv(follow_up_months, event) ~ estrogen_treatment,
                   data = cancer_data_augmented,
@@ -95,7 +93,7 @@ pairwise_survdiff(Surv(follow_up_months, event) ~ estrogen_treatment,
 
 1mg estrogen treatment differs from both placebo and the rest of the estrogen treatment concentrations.
 
-## Cox model
+## Cox regression model
 
 Measure how strongly each estrogen dose changes the risk of death compared to placebo.
 
@@ -106,7 +104,10 @@ cancer_data_augmented <- cancer_data_augmented |>
   )
 
 cox_adj <- coxph(
-  Surv(follow_up_months, event) ~ estrogen_treatment + strata(age_group) + stage + weight,
+  Surv(follow_up_months, event) ~ estrogen_treatment + 
+    strata(age_group) + 
+    stage + 
+    weight,
   data = cancer_data_augmented
 )
 
@@ -119,4 +120,49 @@ Finally, a proportional hazards test is done to check if the hazard ratios for e
 
 ```{r}
 cox.zph(cox_adj)
+```
+
+## 1, 2 and 5 year (12, 24, 60 months) survival across treatments
+
+To represent the 1, 2 and 5 year survival, we get the estimates, confidence intervals, and risk counts into separate vectors and combine them into a tibble. Then the tibble is used for plotting
+
+```{r}
+library(tibble)
+
+surv_summary <- summary(surv_fit, times = c(12, 24, 60), extend = TRUE)
+
+surv_at_times <- tibble(
+  treatment = str_remove(as.character(surv_summary$strata), "^estrogen_treatment="),
+  time = s$time,
+  n_risk = s$n.risk,
+  surv = s$surv,
+  lower = s$lower,
+  upper = s$upper
+)
+
+surv_at_times
+```
+
+```{r}
+ggplot(surv_at_times, 
+       aes(x = factor(time), 
+           y = surv, 
+           fill = treatment)) +
+  geom_col(position = position_dodge(width = 0.8), 
+           width = 0.7) +
+  geom_errorbar(
+    aes(ymin = lower, 
+        ymax = upper),
+    position = position_dodge(width = 0.8),
+    width = 0.2) +
+  scale_y_continuous(limits = c(0, 1), 
+                     labels = scales::percent_format()) +
+  labs(
+    title = "Survival probability at 12, 24, and 60 months by treatment",
+    x = "Follow-up time (months)",
+    y = "Survival probability (95% CI)",
+    fill = "Treatment"
+  ) +
+  theme_minimal() + 
+   theme(legend.position = "bottom")
 ```
