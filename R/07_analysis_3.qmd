@@ -6,9 +6,9 @@ format:
 editor: visual
 ---
 
-# Prostate vs cardiorespiratory deaths
+# Analysis III: Prostate vs cardiorespiratory deaths
 
-## Why does the highest dose not improve survival
+## Why does the highest dose not improve survival?
 
 ## Load libraries and data
 
@@ -185,4 +185,34 @@ tidy(cox_cv_adj, exponentiate = TRUE, conf.int = TRUE)
 ```{r}
 cox.zph(cox_prostate_adj)
 cox.zph(cox_cv_adj)
+```
+
+## Forest plot
+
+```{r}
+fp_data <- bind_rows(
+  "All-cause" = tidy(cox_adj, exponentiate = TRUE, conf.int = TRUE),
+  "Prostate cancer" = tidy(cox_prostate_adj, exponentiate = TRUE, conf.int = TRUE),
+  "Cardiorespiratory" = tidy(cox_cv_adj, exponentiate = TRUE, conf.int = TRUE),
+  .id = "outcome" ) |>
+  
+  filter(str_starts(term, "estrogen_treatment")) |>
+  mutate(term = str_remove(term, "^estrogen_treatment"))
+
+ggplot(
+  fp_data,
+  aes(
+    x = estimate,
+    y = term,
+    xmin = conf.low,
+    xmax = conf.high)) +
+  geom_vline(xintercept = 1, 
+             linetype = "dashed") +
+  geom_pointrange() +
+  scale_x_log10() +
+  facet_wrap(~ outcome, ncol = 1) +
+  labs(
+    x = "Hazard ratio vs placebo (log scale)",
+    y = NULL
+  )
 ```
