@@ -1,9 +1,9 @@
 ---
 title: "00_all"
-format: html
+format:
+  html:
+    embed-resources: true
 editor: visual
-embed-resources: true
-output: asis
 ---
 
 # R for Bio Data Science
