@@ -140,11 +140,15 @@ probably some analysis part will need more space
 
 ### Conclusion
 
-- Main findings:
+*Main findings*
+- 
+
+*Limitations*
+- Analysis performed is mainly exploratory
+Censoring?
   
-- Limitations
-  
-- Potential future steps
+*Potential future steps*
+- Many patient data included in the dataset can be further used to extract new or more strong biological insights
 
 -------------------------------------------------------------------------------
 
