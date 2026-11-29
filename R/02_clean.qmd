@@ -13,16 +13,16 @@ editor: visual
 ```{R}
 library("tidyverse")
 
-prostate_cancer <- read_csv(file = "../data/01_cancer_data.csv", 
-                        show_col_types = FALSE)
+cancer_data_load <- read_csv(file = "../data/01_cancer_data_load.csv",
+                             show_col_types = FALSE)
 ```
 
 ## Rename columns
 
-Columns are renamed for better description
+Columns are renamed for a better description of their contents.
 
 ```{R}
-prostate_cancer |>
+cancer_data_load <- cancer_data_load |>
   rename(
   patient_num = patno,
   estrogen_treatment = rx,
@@ -37,14 +37,14 @@ prostate_cancer |>
   primary_tumor_size= sz, 
   stage_and_histological_grade = sg,
   prostatic_acid_phosphatase = ap,
-  bone_metastasis = bm,
+  bone_metastasis = bm
   )
 ```
 
 ## Unpack status column
 
 ```{R}
-cancer_data_c1 <- prostate_cancer |>
+cancer_data_load <- cancer_data_load |>
 separate_wider_delim(
   status,
   delim = " - ",
@@ -56,7 +56,7 @@ separate_wider_delim(
 ## Replace non-descriptive abbreviations
 
 ```{R}
-cancer_data_c2 <- cancer_data_c1 |>
+cancer_data_load <- cancer_data_load |>
   mutate(
     death_cause = str_replace(death_cause, "ca$", "cancer"),
     baseline_electrocardiogram = case_match(
@@ -71,10 +71,10 @@ cancer_data_c2 <- cancer_data_c1 |>
 
 ## Data split
 
-Splited the cleaned dataset by patient attributes, and treatment outcomes, linked by patient number.
+Split the cleaned dataset into patient attributes and treatment outcomes, linked by patient number.
 
 ```{R}
-patient_baseline <- cancer_data_c2 |>
+patient_baseline <- cancer_data_load |>
   select(
     patient_num, 
     stage, 
@@ -92,7 +92,7 @@ patient_baseline <- cancer_data_c2 |>
     bone_metastasis
   )
 
-treatment_outcomes <- cancer_data_c2 |>
+treatment_outcomes <- cancer_data_load |>
   select(
     patient_num, 
     estrogen_treatment, 
@@ -105,6 +105,8 @@ treatment_outcomes <- cancer_data_c2 |>
 ## Storing files
 
 ```{R}
-write_csv(x = patient_baseline, file = "../data/02_patient_baseline_clean.csv")
-write_csv(x = treatment_outcomes, file = "../data/02_treatment_outcomes_clean.csv")
+write_csv(x = patient_baseline,
+          file = "../data/02_patient_baseline_clean.csv")
+write_csv(x = treatment_outcomes,
+          file = "../data/02_treatment_outcomes_clean.csv")
 ```
