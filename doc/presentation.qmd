@@ -9,7 +9,7 @@ format:
   revealjs:
     embed-resources: true
     theme: sky
-    logo: DTU_logo.png
+    logo: images/DTU_logo.png
     footer: "R for Bio Data Science - Group 17 Project"
     code-block-height: 500px
     smaller: true
@@ -157,3 +157,5 @@ Censoring?
 -------------------------------------------------------------------------------
 
 ## Reference
+
+https://www.emilyzabor.com/survival-analysis-in-r.html
