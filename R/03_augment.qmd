@@ -1,6 +1,8 @@
 ---
 title: "03_augment"
-format: html
+format:
+  html:
+    embed-resources: true
 editor: visual
 ---
 
@@ -12,34 +14,10 @@ editor: visual
 library("tidyverse")
 
 patient_baseline_clean <- read_csv(file = "../data/02_patient_baseline_clean.csv", 
-                        show_col_types = FALSE)
+                                   show_col_types = FALSE)
 
 treatment_outcomes_clean <- read_csv(file = "../data/02_treatment_outcomes_clean.csv", 
-                        show_col_types = FALSE)
-```
-
-## Blood pressure
-
-Systolic and diastolic blood pressure was recorded in units of 10 mmHg (a historical shorthand convention). Columns are converted to mmHg.
-
-```{r}
-patient_baseline_a1 <- patient_baseline_clean |>
-  mutate(
-    systolic_bp_10 = systolic_bp_10 * 10,
-    diastolic_bp_10 = diastolic_bp_10 * 10
-  ) |>
-  rename(
-    systolic_bp = systolic_bp_10,
-    diastolic_bp = diastolic_bp_10
-  )
-patient_baseline_a1 <- patient_baseline_a1 |> mutate(
-  BP_Classification = case_when(
-    systolic_bp < 120 & diastolic_bp < 80 ~ "Normal",
-    systolic_bp < 140 | diastolic_bp < 90 ~ "Prehypertension",
-    systolic_bp < 160 | diastolic_bp < 100 ~ "Stage 1 Hypertension",
-    systolic_bp >= 160 | diastolic_bp >= 100 ~ "Stage 2 Hypertension"
-  ) 
-)
+                                     show_col_types = FALSE)
 ```
 
 ## Age group
@@ -47,7 +25,7 @@ patient_baseline_a1 <- patient_baseline_a1 |> mutate(
 Age groups were created. Based on the data, three categories were proposed: \<65, 65-74 and \>75.
 
 ```{r}
-patient_baseline_a2 <- patient_baseline_a1 |>
+patient_baseline_clean <- patient_baseline_clean |>
   mutate(
     age_group = case_when(
       age < 65 ~ "<65",
@@ -56,8 +34,44 @@ patient_baseline_a2 <- patient_baseline_a1 |>
     ) |>
       fct_relevel("<65", "65-74", ">75")
   ) |>
-  relocate(age_group,
-           .after = age)
+  relocate(
+    age_group,
+    .after = age
+    )
+```
+
+## Blood pressure
+
+Systolic and diastolic blood pressure were recorded in units of 10 mmHg (a historical shorthand convention). Columns are converted to mmHg.
+
+```{r}
+patient_baseline_clean <- patient_baseline_clean |>
+  mutate(
+    systolic_bp_10 = systolic_bp_10 * 10,
+    diastolic_bp_10 = diastolic_bp_10 * 10
+  ) |>
+  rename(
+    systolic_bp = systolic_bp_10,
+    diastolic_bp = diastolic_bp_10
+  )
+```
+
+Clinical categorisation of blood pressure levels is implemented.
+
+```{r}
+patient_baseline_clean <- patient_baseline_clean |>
+  mutate(
+    BP_Classification = case_when(
+      systolic_bp < 120 & diastolic_bp < 80 ~ "Normal",
+      systolic_bp < 140 | diastolic_bp < 90 ~ "Prehypertension",
+      systolic_bp < 160 | diastolic_bp < 100 ~ "Stage 1 Hypertension",
+      systolic_bp >= 160 | diastolic_bp >= 100 ~ "Stage 2 Hypertension"
+  )
+) |>
+  relocate(
+    BP_Classification,
+    .after = diastolic_bp
+    )
 ```
 
 ## Pulse pressure (PP)
@@ -65,10 +79,12 @@ patient_baseline_a2 <- patient_baseline_a1 |>
 The pulse pressure (PP) was calculated according to the following formula, Pulse Pressure = Systolic Blood Pressure – Diastolic Blood Pressure, as given by Homan, T. D., Bordes, S. J., & Cichowski, E. (2023, July 10). Physiology, pulse pressure. In StatPearls. StatPearls Publishing. <https://www.ncbi.nlm.nih.gov/books/NBK482408/>
 
 ```{r}
-patient_baseline_a3 <- patient_baseline_a2 |>
+patient_baseline_clean <- patient_baseline_clean |>
   mutate(pulse_pressure = systolic_bp - diastolic_bp) |>
-  relocate(pulse_pressure,
-           .after = diastolic_bp)
+  relocate(
+    pulse_pressure,
+    .after = diastolic_bp
+    )
 ```
 
 ## Mean arterial pressure (MAP)
@@ -76,18 +92,20 @@ patient_baseline_a3 <- patient_baseline_a2 |>
 The mean arterial pressure (MAP) was calculated according to the following formula, MAP = DP + 1/3 \* (PP), as given by DeMers, D., & Wachs, D. (2023, April 10). Physiology, mean arterial pressure. In StatPearls. StatPearls Publishing. <https://www.ncbi.nlm.nih.gov/books/NBK538226/>
 
 ```{r}
-patient_baseline_a4 <- patient_baseline_a3 |>
+patient_baseline_clean <- patient_baseline_clean |>
   mutate(mean_arterial_pressure = diastolic_bp + (1/3 * pulse_pressure) ) |>
-  relocate(mean_arterial_pressure,
-           .after = pulse_pressure)
+  relocate(
+    mean_arterial_pressure,
+    .after = pulse_pressure
+    )
 ```
 
 ## Death cause categories
 
-The death cause variable covers 9 different categories and contains NAs for patients still alive. Some of the death causes are highly related and can be grouped together for a more concise and biologically relevant variable. For example, "heart or vascular", "cerebrovascular", "pulmonary embolus" and "respiratory disease" are all very interconnected within the cardiorespiratory system, meaning they cannot be viewed as fully independent and separate causes in a clinical setting. Furthermore, we are not interested in looking at the difference between the individual cardiorespiratory causes, but rather between cardiorespiratory causes and prostatic cancer. Therefore, a new column is created where they are grouped together under the new category "cardiorespiratory disease". Also, the two categories of "other specific non-ca" and "unspecified non-cancer" will be grouped together as "other non-ca". In total, this gives us the new categories "prostatic cancer", "cardiorespiratory disease", "other cancer", "other non-cancer" and "unknown cause". Patients that are still alive continue to be marked with NAs in this column.
+The death cause variable covers 9 different categories and contains NAs for patients still alive. Some of the death causes are highly related and can be grouped together for a more concise and biologically relevant variable. For example, "heart or vascular", "cerebrovascular", "pulmonary embolus" and "respiratory disease" are all very interconnected within the cardiorespiratory system, meaning they cannot be viewed as fully independent and separate causes in a clinical setting. Furthermore, we are not interested in looking at the difference between the individual cardiorespiratory causes, but rather between cardiorespiratory causes and prostatic cancer. Therefore, a new column is created where they are grouped together under the new category "cardiorespiratory disease". Also, the two categories of "other specific non-cancer" and "unspecified non-cancer" will be grouped together as "other non-cancer". In total, this gives us the categories "prostatic cancer", "cardiorespiratory disease", "other cancer", "other non-cancer" and "unknown cause". Patients that are still alive continue to be marked with NAs in this column.
 
 ```{r}
-treatment_outcomes_a1 <- treatment_outcomes_clean |>
+treatment_outcomes_clean <- treatment_outcomes_clean |>
   mutate(
     death_cause_simp = case_when(
       death_cause %in% c("heart or vascular", "cerebrovascular", "pulmonary embolus", "respiratory disease") ~ "cardiorespiratory disease",
@@ -95,15 +113,14 @@ treatment_outcomes_a1 <- treatment_outcomes_clean |>
       TRUE ~ death_cause
       )
     )
-
 ```
 
 ## Inspecting columns range
 
-When inspecting some column values, there is a huge difference in values. We might need to transform it later on.
+When inspecting some column values, there is a huge difference in values. This may need to be transformed later.
 
 ```{r}
-patient_baseline_a4 |>
+patient_baseline_clean |>
   summarise(
     min = min(prostatic_acid_phosphatase),
     max = max(prostatic_acid_phosphatase)
@@ -112,11 +129,15 @@ patient_baseline_a4 |>
 
 ## Data merge
 
-Since both data frames were split from the same original file, they contain the same patient numbers, so full_join() works, but also inner_join(), for example.
+Since both data frames were split from the same original file, they contain the same patient numbers, so full_join() works - but also inner_join(), for example.
 
 ```{r}
-cancer_data_augmented <- patient_baseline_a4 |>
-  full_join(treatment_outcomes_a1, by = "patient_num")
+cancer_data <- patient_baseline_clean |>
+  full_join(
+    treatment_outcomes_clean,
+    by = "patient_num"
+    )
 
-write_csv(x = cancer_data_augmented, file = "../data/03_cancer_data_augmented.csv")
+write_csv(x = cancer_data,
+          file = "../data/03_cancer_data_aug.csv")
 ```

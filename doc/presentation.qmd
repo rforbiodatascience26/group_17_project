@@ -9,7 +9,7 @@ format:
   revealjs:
     embed-resources: true
     theme: sky
-    logo: DTU_logo.png
+    logo: images/DTU_logo.png
     footer: "R for Bio Data Science - Group 17 Project"
     code-block-height: 500px
     smaller: true
@@ -156,9 +156,15 @@ Censoring?
 
 -------------------------------------------------------------------------------
 
+<<<<<<< HEAD
 ## References
 
 - Main study:
 - Homan, T. D., Bordes, S. J. & Cichowski, E. Physiology, Pulse Pressure. ncbibooks https://www.ncbi.nlm.nih.gov/books/NBK482408/ (2023).
 - DeMers, D. & Wachs, D. Physiology, Mean Arterial Pressure. ncbibooks https://www.ncbi.nlm.nih.gov/books/NBK538226/ (2023).
 
+=======
+## Reference
+
+https://www.emilyzabor.com/survival-analysis-in-r.html
+>>>>>>> 23320119b6d6d74ff23b1cbedea7dfa2097161ca
