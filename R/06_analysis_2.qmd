@@ -58,6 +58,8 @@ surv_data |>
        fill = "Treatment") +
   scale_colour_discrete(labels = c("0.2 mg estrogen", "1.0 mg estrogen", "5.0 mg estrogen", "Placebo")) +
   theme(legend.position = "bottom")
+ggsave("../doc/images/06_plot_overall_survival_by_estrogen_treatment.png", width = 8, height = 6, dpi = 300)
+
 ```
 
 Survival curve comparing only 1mg estrogen treatment with placebo

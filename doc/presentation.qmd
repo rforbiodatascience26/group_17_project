@@ -18,6 +18,8 @@ format:
     transition: fade
     fig-align: center
     css: styles.css
+    width: 1400
+    height: 800
 
 execute:
   echo: false
@@ -53,23 +55,53 @@ execute:
 
 - Evaluate the impact of estrogen therapy and cardiovascular complications on survival across patient profiles.
 
--------------------------------------------------------------------------------
-
-### Methods
-
-- Software R packages: tidyverse, survival, broom, survminer, tibble
-- Key variables: 
-- Cleaning steps:
-- Derived variables:
+![](images/prostate_cancer_cells.png){fig-align="center"}
 
 -------------------------------------------------------------------------------
 
 ### Methods
+
+- Software R packages: tidyverse, survival, broom, survminer, tibble.
+
+![](images/methodology.png){fig-align="center" width=75%"}
+
+-------------------------------------------------------------------------------
+
+### Data description
+
+Clinical trail cohort:
+- 502 patients, about 125 per treatment (354 deaths and 148 censored)
+- 4 treatments: placebo, 0.2 mg estrogen, 1.0 mg estrogen and 5.0 mg estrogen
+
+![](images/data_variables.png){width="75%"}
+
+- Dataset provided limited biological contex
+- Key variables: Estrogen treatment, age, death state and cause, and those related to cardiovascular status.
+- Derived variables: Age groups and death cause categories.
+
+-------------------------------------------------------------------------------
+
+### Data description
+
+(Caroline's tables or Andrea's plots)
+Try to show the characteristics of the data set
+
+-------------------------------------------------------------------------------
+
+### Data description II
+
+(caroline's tables or andrea's plots)
+If needed more space
+
+-------------------------------------------------------------------------------
+
+### Analysis
 
 3 questions that we want to answer:
+
 - Is estrogen treatment effective against prostate cancer?
 - Does estrogen therapy increase cardiovascular problems?
-- Is age a rellevant factor for treatment efectiveness or developing cardiovascular problems?
+- Is age a relevant factor for treatment effectiveness or developing cardiovascular problems?
 
 Analysis:
 
@@ -81,28 +113,13 @@ Analysis:
 
 -------------------------------------------------------------------------------
 
-### Data description I
-
-- 502 patients, about 125 per treatment (354 deaths and 148 censored)
-- 4 treatments: placebo, 0.2 mg estrogen, 1.0 mg estrogen and 5.0 mg estrogen
-
-(caroline's tables or andrea's plots)
-
-
--------------------------------------------------------------------------------
-
-### Data description II
-
-(caroline's tables or andrea's plots)
-
-
--------------------------------------------------------------------------------
-
 ### Is estrogen treatment effective against prostate cancer?
 
-*Main finding*
 
-![](images/(image-name)){fig-align="center"}
+![](images/06_1mg_vs_placebo.png){fig-align="center"}
+
+
+
 
 -   Here we can write extracting information.
 -   Here we can write extracting information.
@@ -111,9 +128,8 @@ Analysis:
 
 ### Does estrogen therapy increase cardiovascular problems?
 
-*Main finding*
+![](images/07_plot_hazzard_ratio_vs_placebo.png){fig-align="center"}
 
-![](images/(image-name)){fig-align="center"}
 
 -   Here we can write extracting information.
 -   Here we can write extracting information.
@@ -122,9 +138,8 @@ Analysis:
 
 ### Is age a rellevant factor for treatment efectiveness or developing cardiovascular problems?
 
-*Main finding*
+![](images/05_plot_estrogen_vital_status.png){fig-align="center"}
 
-![](images/(image-name)){fig-align="center"}
 
 -   Here we can write extracting information.
 -   Here we can write extracting information.
@@ -148,7 +163,7 @@ probably some analysis part will need more space
 Censoring?
   
 *Potential future steps*
-- Many patient data included in the dataset can be further used to extract new or more strong biological insights
+- Many patient data included in the data set can be further used to extract new or more strong biological insights
 
 -------------------------------------------------------------------------------
 
@@ -157,5 +172,8 @@ Censoring?
 -------------------------------------------------------------------------------
 
 ## Reference
+- Zabor, E. C. Survival analysis in R. Emilyzabor.com https://www.emilyzabor.com/survival-analysis-in-r.html (2026).
 
-https://www.emilyzabor.com/survival-analysis-in-r.html
+- DeMers, D., & Wachs, D. (2023, April 10). Physiology, Mean Arterial Pressure. Ncbibooks; StatPearls Publishing. https://www.ncbi.nlm.nih.gov/books/NBK538226/
+
+- Homan, T. D., Bordes, S. J. & Cichowski, E. Physiology, Pulse Pressure. ncbibooks https://www.ncbi.nlm.nih.gov/books/NBK482408/ (2023).
