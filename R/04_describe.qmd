@@ -34,3 +34,221 @@ cancer_data_augmented |>
   table1(x = formula(~ vital_status + death_cause_simp | estrogen_treatment),
          data = _)
 ```
+
+## Cause of death by treatment
+
+```{r}
+cancer_data_d1 <- cancer_data_augmented |>
+  drop_na(death_cause_simp) |> 
+  count(estrogen_treatment, death_cause_simp)
+  
+  ggplot(cancer_data_d1,
+         aes(x = estrogen_treatment, 
+             y = n,
+             fill = death_cause_simp)) +
+  geom_col(position = "fill")
+```
+
+#### Count patients in each treatment group
+
+```{r}
+glimpse(cancer_data_augmented)
+
+nrow(cancer_data_augmented)
+n_distinct(cancer_data_augmented$patient_num)
+
+treatment_count <- cancer_data_augmented |>
+  count(estrogen_treatment) |>
+  mutate(
+    percentage = n / sum(n) * 100
+  )
+
+treatment_count
+
+```
+
+#### Baseline characteristics by treatment
+
+```{r}
+
+###Here we can see if there's similar characteristics in the beggining of the study (age, weight, )
+
+patient_parameters <- prostate_cancer |>
+  select(
+    estrogen_treatment,
+    age,
+    systolic_bp_10,
+    diastolic_bp_10,
+    weight,
+    serum_hemoglobin,
+    primary_tumor_size,
+    prostatic_acid_phosphatase
+  ) |>
+  pivot_longer(
+    cols = -estrogen_treatment,
+    names_to = "parameter",
+    values_to = "value"
+  )
+ggplot(patient_parameters,
+       aes(x = estrogen_treatment,
+           y = value,
+           fill = estrogen_treatment)) +
+
+  geom_boxplot() +
+
+  facet_wrap(~ parameter, scales = "free_y") +
+
+  labs(
+    title = "Patient characteristics by estrogen treatment",
+    x = "Estrogen treatment",
+    y = "Value"
+  ) +
+
+  theme_minimal() +
+
+  theme(
+    legend.position = "none",
+    strip.text = element_text(face = "bold")
+  )
+```
+
+#### prostatic acid phosphatase (PAP) levels per treatment
+
+```{r}
+ggplot(cancer_data_augmented,
+       aes(x = estrogen_treatment,
+           y = log1p(prostatic_acid_phosphatase),
+           fill = estrogen_treatment)) +
+  geom_boxplot() +
+  labs(x = "Treatment",
+       y = "Log-transformed PAP",
+       title = "Prostatic acid phosphatase by treatment") +
+  theme_minimal()
+```
+
+#### Relationship of PAP levels with bone metastasis
+
+```{r}
+ggplot(cancer_data_augmented,
+       aes(x = factor(bone_metastasis),
+           y = log1p(prostatic_acid_phosphatase))) +
+  geom_boxplot(fill = "lightblue") +
+  labs(title = "PAP by bone metastasis",
+       x = "Bone metastasis",
+       y = "Log-transformed PAP") +
+  theme_minimal()
+```
+
+#### PAP vs. cancer stage
+
+```{r}
+
+ggplot(cancer_data_augmented,
+       aes(x = factor(stage),
+           y = log1p(prostatic_acid_phosphatase))) +
+  geom_boxplot(fill = "purple") +
+  labs(title = "PAP by cancer stage",
+       x = "Cancer stage",
+       y = "Log-transformed PAP") +
+  theme_minimal()
+```
+
+#### PAP by patient outcome
+
+```{r}
+cancer_data_augmented |>
+  mutate(outcome = if_else(vital_status == "alive",
+                           "Alive", death_cause_simp)) |>
+  ggplot(aes(x = outcome,
+             y = log1p(prostatic_acid_phosphatase),
+             fill = outcome)) +
+  geom_boxplot() +
+  coord_flip() +
+  labs(
+    title = "Baseline PAP by patient outcome",
+    x = "Patient outcome",
+    y = "Log-transformed PAP"
+  ) +
+  theme_minimal() +
+  theme(legend.position = "none")
+```
+
+#### History of cardiovascular disease
+
+```{r}
+heart_history_plot <- prostate_cancer |>
+  group_by(estrogen_treatment, heart_disease_history) |>
+  summarise(n = n(), .groups = "drop") |>
+  group_by(estrogen_treatment) |>
+  mutate(
+    percentage = n / sum(n) * 100
+  )
+
+ggplot(heart_history_plot,
+       aes(x = estrogen_treatment,
+           y = percentage,
+           fill = factor(heart_disease_history))) +
+
+  geom_col() +
+
+  labs(
+    title = "History of cardiovascular disease by treatment",
+    x = "Estrogen treatment",
+    y = "Percentage of patients",
+    fill = "Heart disease history"
+  ) +
+
+  scale_fill_discrete(labels = c("No", "Yes")) +
+
+  theme_minimal()
+```
+
+#### Count patients with a history of cardiovascular disease
+
+```{r}
+ggplot(prostate_cancer, 
+       aes(x = age)) +
+  geom_histogram(binwidth = 5)
+```
+
+#### Counting patients
+
+```{r}
+library(tidyverse)
+
+cancer_data_augmented |>
+  select(estrogen_treatment, age_group,
+         BP_Classification, heart_disease_history) |>
+  mutate(across(everything(), as.character)) |>
+  pivot_longer(
+    -estrogen_treatment,
+    names_to = "parameter",
+    values_to = "category"
+  ) |>
+  count(estrogen_treatment, parameter, category) |>
+  ggplot(aes(x = estrogen_treatment, y = n, fill = category)) +
+  geom_col(position = "dodge") +
+  facet_wrap(~parameter, scales = "free_y") +
+  labs(x = "Estrogen treatment", y = "Number of patients",
+       fill = "Category",
+       title = "Baseline cardiovascular characteristics") +
+  theme_minimal()
+```
+
+#### Treatment vs placebo
+
+```{r}
+cancer_data_augmented |>
+  mutate(
+    outcome = if_else(vital_status == "alive",
+                      "Alive", death_cause_simp)
+  ) |>
+  ggplot(aes(x = estrogen_treatment, fill = outcome)) +
+  geom_bar(position = "fill") +
+  scale_y_continuous(labels = scales::percent) +
+  labs(x = "Estrogen treatment",
+       y = "Proportion of patients",
+       fill = "Outcome",
+       title = "Patient outcomes by estrogen treatment") +
+  theme_minimal()
+```
