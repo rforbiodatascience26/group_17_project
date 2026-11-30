@@ -84,15 +84,7 @@ Clinical trail cohort:
 
 ### Data description
 
-(Caroline's tables or Andrea's plots)
-Try to show the characteristics of the data set
-
--------------------------------------------------------------------------------
-
-### Data description II
-
-(caroline's tables or andrea's plots)
-If needed more space
+![](images/patientsbyestrogentreatment.jpeg){fig-align="center" width=75%"}
 
 -------------------------------------------------------------------------------
 
@@ -158,11 +150,6 @@ Analysis:
 ### Is age a rellevant factor for treatment efectiveness or developing cardiovascular problems?
 
 ![](images/05_plot_estrogen_vital_status.png){fig-align="center"}
-
-
--   Here we can write extracting information.
--   Here we can write extracting information.
-
 
 
 -------------------------------------------------------------------------------
