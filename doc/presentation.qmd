@@ -18,6 +18,8 @@ format:
     transition: fade
     fig-align: center
     css: styles.css
+    width: 1400
+    height: 800
 
 execute:
   echo: false
@@ -53,7 +55,7 @@ execute:
 
 - Evaluate the impact of estrogen therapy and cardiovascular complications on survival across patient profiles.
 
-![](images/prostate_cancer_cells.png){fig-align="center" width="60%"}
+![](images/prostate_cancer_cells.png){fig-align="center"}
 
 -------------------------------------------------------------------------------
 
@@ -67,7 +69,7 @@ execute:
 
 - Derived variables: Age groups, clinical categorization of blood pressure levels, pulse pressure, mean arterial pressure, and death cause categories.
 
-![](images/data_variables.png){fig-align="center" width="60%"}
+![](images/data_variables.png){fig-align="center"}
 
 -------------------------------------------------------------------------------
 
@@ -118,11 +120,9 @@ Analysis:
 
 ### Is estrogen treatment effective against prostate cancer?
 
-*Main finding*
 ![](images/06_plot_overall_survival_by_estrogen_treatment.png){fig-align="center"}
 
 
-![](images/(image-name)){fig-align="center"}
 
 -   Here we can write extracting information.
 -   Here we can write extracting information.
@@ -131,11 +131,8 @@ Analysis:
 
 ### Does estrogen therapy increase cardiovascular problems?
 
-*Main finding*
 ![](images/07_plot_hazzard_ratio_vs_placebo.png){fig-align="center"}
 
-
-![](images/(image-name)){fig-align="center"}
 
 -   Here we can write extracting information.
 -   Here we can write extracting information.
@@ -146,9 +143,6 @@ Analysis:
 
 ![](images/05_plot_estrogen_vital_status.png){fig-align="center"}
 
-
-
-![](images/(image-name)){fig-align="center"}
 
 -   Here we can write extracting information.
 -   Here we can write extracting information.
