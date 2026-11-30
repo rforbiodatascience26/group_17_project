@@ -321,33 +321,6 @@ ggplot(cancer_data_augmented,
   theme_minimal()
 ```
 
-#### Relationship of PAP levels with bone metastasis
-
-```{r}
-ggplot(cancer_data_augmented,
-       aes(x = factor(bone_metastasis),
-           y = log1p(prostatic_acid_phosphatase))) +
-  geom_boxplot(fill = "lightblue") +
-  labs(title = "PAP by bone metastasis",
-       x = "Bone metastasis",
-       y = "Log-transformed PAP") +
-  theme_minimal()
-```
-
-#### PAP vs. cancer stage
-
-```{r}
-
-ggplot(cancer_data_augmented,
-       aes(x = factor(stage),
-           y = log1p(prostatic_acid_phosphatase))) +
-  geom_boxplot(fill = "purple") +
-  labs(title = "PAP by cancer stage",
-       x = "Cancer stage",
-       y = "Log-transformed PAP") +
-  theme_minimal()
-```
-
 #### PAP by patient outcome
 
 ```{r}
