@@ -29,8 +29,7 @@ cancer_data_aug |>
     )
 ```
 
-Regarding age and weight, the different treatment groups have similar averages, suggesting that the composition of the groups in terms of age and weight are similar too. This is good for the statistical strength of the data. Over-representation of certain characteristics within treatment groups can be confounding factors, making it difficult to separate treatment effects from the effects caused by these characteristics.
-Regarding the heart disease history, however, the distribution between people with and without a history of heart disease varies a little more between groups. The treatment group with 1.0 mg estrogen, in particular, differs the most from the other groups.
+Regarding age and weight, the different treatment groups have similar averages, suggesting that the composition of the groups in terms of age and weight are similar too. This is good for the statistical strength of the data. Over-representation of certain characteristics within treatment groups can be confounding factors, making it difficult to separate treatment effects from the effects caused by these characteristics. Regarding the heart disease history, however, the distribution between people with and without a history of heart disease varies a little more between groups. The treatment group with 1.0 mg estrogen, in particular, differs the most from the other groups.
 
 ```{r}
 cancer_data_aug |>
@@ -45,6 +44,7 @@ cancer_data_aug |>
     data = _
     )
 ```
+
 Among all treatment groups, there are more patients dead than alive at the time the data was generated. However, the mortality is notably lower in the treatment group with 1.0 mg estrogen compared to the other groups.
 
 #### Count patients in each treatment group
@@ -158,7 +158,7 @@ ggplot(heart_history_plot,
   theme_minimal()
 ```
 
-#### Count patients with a history of cardiovascular disease
+#### Age of the patients
 
 ```{r}
 ggplot(cancer_data_aug, 
@@ -166,7 +166,7 @@ ggplot(cancer_data_aug,
   geom_histogram(binwidth = 5)
 ```
 
-#### Counting patients 
+#### Number of patients in different classifications
 
 ```{r}
 cancer_data_aug |>
@@ -194,42 +194,39 @@ cancer_data_aug |>
   theme_minimal()
 ```
 
-#### Cardiovascular risk score
-
-```{r}
-cancer_data_aug <- cancer_data_aug |>
-  mutate(
-    cv_risk_score =
-      (age >= 65) +
-      (systolic_bp >= 140 | diastolic_bp >= 90) +
-      (heart_disease_history == 1)
-    )
-
-cancer_data_aug |>
-  ggplot(aes(x = factor(estrogen_treatment),
-             fill = factor(cv_risk_score))) +
-  geom_bar(position = "fill") +
-  scale_y_continuous(labels = scales::label_percent()) +
-  labs(title = "Baseline cardiovascular risk by treatment",
-       x = "Estrogen treatment",
-       y = "Proportion of patients",
-       fill = "CV risk score") +
-  theme_minimal()
-```
-
 #### Treatment vs placebo
 
 ```{r}
-cancer_data_aug |>
-  mutate(outcome = coalesce(death_cause_simp, "No recorded death cause")) |>
-  ggplot(aes(x = factor(estrogen_treatment),
-             fill = outcome)) +
+cancer_data_augmented |>
+  mutate(
+    outcome = if_else(vital_status == "alive",
+                      "Alive", death_cause_simp)
+  ) |>
+  ggplot(aes(x = estrogen_treatment, fill = outcome)) +
   geom_bar(position = "fill") +
-  scale_y_continuous(labels = scales::label_percent()) +
-  labs(title = "Mortality outcomes by estrogen treatment",
-       x = "Estrogen treatment",
+  scale_y_continuous(labels = scales::percent) +
+  labs(x = "Estrogen treatment",
        y = "Proportion of patients",
-       fill = "Outcome") +
+       fill = "Outcome",
+       title = "Patient outcomes by estrogen treatment") +
+  theme_minimal()
+```
+
+#### Patient outcome by treatment
+
+```{r}
+cancer_data_augmented |>
+  mutate(outcome = if_else(vital_status == "alive",
+                           "Alive", death_cause_simp)) |>
+  ggplot(aes(x = outcome, fill = estrogen_treatment)) +
+  geom_bar(position = "dodge") +
+  labs(
+    x = "Patient outcome",
+    y = "Number of patients",
+    fill = "Treatment",
+    title = "Patient outcomes by estrogen treatment"
+  ) +
+  coord_flip() +
   theme_minimal()
 ```
 
