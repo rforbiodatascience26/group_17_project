@@ -1,0 +1,222 @@
+---
+title: "07_analysis_3"
+format:
+  html:
+    embed-resources: true
+editor: visual
+---
+
+# Analysis III: Prostate vs cardiorespiratory deaths
+
+## Why does the highest dose not improve survival?
+
+## Load libraries and data
+
+```{r}
+library("tidyverse")
+library("survival")
+library("broom")
+library("patchwork")
+
+cancer_data_aug <- read_csv(file = "../data/03_cancer_data_aug.csv", 
+                            show_col_types = FALSE)
+```
+
+## Cause of death by treatment
+
+```{r}
+cancer_data_aug |>
+  drop_na(death_cause_simp) |> 
+  count(estrogen_treatment, death_cause_simp) |> 
+  ggplot(aes(x = estrogen_treatment,
+             y = n,
+             fill = death_cause_simp)) +
+  geom_col(position = "fill") +
+  scale_fill_viridis_d() +
+  labs(x = "Estrogen treatment",
+       y = "Proportion of deaths",
+       fill = "Cause of death") +
+  theme_minimal()
+```
+
+## Kaplan-Meier survival estimates
+
+Estrogen is meant to fight the tumor, but may damage the heart. If so, we should see fewer prostate deaths and more cardiovascular deaths at higher doses. The two opposing effects can cancel out in the overall survival curves.
+
+```{r}
+cancer_data_aug <- cancer_data_aug |>
+  mutate(
+    event_prostate = if_else(death_cause_simp == "prostatic cancer", 1, 0),
+    event_cv       = if_else(death_cause_simp == "cardiorespiratory disease", 1, 0),
+    event_prostate = replace_na(event_prostate, 0),
+    event_cv       = replace_na(event_cv, 0)
+    )
+```
+
+```{r}
+# Prostate cancer death
+fit_prostate <- survfit(
+  Surv(follow_up_months, event_prostate) ~ estrogen_treatment,
+  data = cancer_data_aug
+  )
+
+df_prostate <- fit_prostate |>
+  tidy() |>
+  mutate(
+    treatment = str_remove(strata, "^estrogen_treatment="),
+    cause = "Prostate cancer death"
+  )
+
+
+# Cardiorespiratory death
+fit_cv <- survfit(
+  Surv(follow_up_months, event_cv) ~ estrogen_treatment,
+  data = cancer_data_aug
+)
+
+df_cv <- fit_cv |>
+  tidy() |>
+  mutate(
+    treatment = str_remove(strata, "^estrogen_treatment="),
+    cause = "Cardiorespiratory death"
+  )
+```
+
+```{r}
+plot1 <- ggplot(df_prostate,
+                aes(x = time,
+                    y = estimate,
+                    colour = treatment)) +
+  geom_step() +
+  labs(title = "Prostate cancer death",
+       x = "Follow-up time (months)",
+       y = "Survival probability",
+       colour = "Treatment") +
+  theme_minimal()
+
+plot2 <- ggplot(df_cv,
+                aes(x = time,
+                    y = estimate,
+                    colour = treatment)) +
+  geom_step() +
+  labs(title = "Cardiorespiratory death",
+       x = "Follow-up time (months)",
+       y = "Survival probability",
+       colour = "Treatment") +
+  theme_minimal()
+
+(plot1 | plot2) +
+  plot_layout(axes = "collect",
+              guides = "collect") &
+  theme(
+    legend.position = "bottom",
+    panel.grid.minor = element_blank()
+  )
+```
+
+0.2 mg estrogen may be too low to control the tumor. 5.0 mg estrogen controls the prostate tumor early, but also causes early cardiovascular deaths, so the benefit is cancelled out. 1 mg dose of estrogen therapy seems to give the highest survival. However, it is also worth noting that the 1 mg treatment group had notably fewer patients with a history of heart disease compared to the other groups.
+
+## Comparing survival in prostate and cardiorespiratory events
+
+#### For prostate events:
+
+```{r}
+survdiff(
+  Surv(follow_up_months, event_prostate) ~ estrogen_treatment,
+  data = cancer_data_aug
+  )
+
+pairwise_survdiff(
+  Surv(follow_up_months, event_prostate) ~ estrogen_treatment,
+  data = cancer_data_aug,
+  p.adjust.method = "BH"
+  )
+```
+
+#### For cardiovascular events:
+
+```{r}
+survdiff(
+  Surv(follow_up_months, event_cv) ~ estrogen_treatment,
+  data = cancer_data_aug
+  )
+
+pairwise_survdiff(
+  Surv(follow_up_months, event_cv) ~ estrogen_treatment,
+  data = cancer_data_aug,
+  p.adjust.method = "BH"
+  )
+```
+
+1.0 mg estrogen therapy has fewer deaths than expected in both cases. 5.0 mg estrogen therapy has fewer prostate deaths than expected but an excess of cardiorespiratory deaths, evidencing toxicity. This can also explain why it looked identical to placebo in previous analysis, as the benefit and harm cancel out. 0.2 mg estrogen therapy has more prostate deaths than expected and fewer cardiorespiratory ones, which may indicate the dose is not enough to impact prostate tumors.
+
+**Please note that the cardiorespiratory group includes respiratory disease and pulmonary embolus, so it is not purely cardiovascular, and other causes have been omitted in this analysis.**
+
+## Cox model
+
+```{r}
+cancer_data_aug <- cancer_data_aug |>
+  mutate(
+    estrogen_treatment = relevel(
+      factor(estrogen_treatment),
+      ref = "placebo"
+      )
+  )
+
+cox_prostate_adj <- coxph(
+  Surv(follow_up_months, event_prostate) ~ estrogen_treatment + strata(age_group) + stage + weight,
+  data = cancer_data_aug
+)
+
+cox_cv_adj <- coxph(
+  Surv(follow_up_months, event_cv) ~ estrogen_treatment + strata(age_group) + stage + weight,
+  data = cancer_data_aug
+)
+
+tidy(
+  cox_prostate_adj,
+  exponentiate = TRUE,
+  conf.int = TRUE
+  )
+
+tidy(
+  cox_cv_adj,
+  exponentiate = TRUE,
+  conf.int = TRUE
+  )
+```
+
+```{r}
+cox.zph(cox_prostate_adj)
+cox.zph(cox_cv_adj)
+```
+
+## Forest plot
+
+```{r}
+fp_data <- bind_rows(
+  "All-cause" = tidy(cox_adj, exponentiate = TRUE, conf.int = TRUE),
+  "Prostate cancer" = tidy(cox_prostate_adj, exponentiate = TRUE, conf.int = TRUE),
+  "Cardiorespiratory" = tidy(cox_cv_adj, exponentiate = TRUE, conf.int = TRUE),
+  .id = "outcome" ) |>
+  
+  filter(str_starts(term, "estrogen_treatment")) |>
+  mutate(term = str_remove(term, "^estrogen_treatment"))
+
+ggplot(
+  fp_data,
+  aes(
+    x = estimate,
+    y = term,
+    xmin = conf.low,
+    xmax = conf.high)) +
+  geom_vline(xintercept = 1, 
+             linetype = "dashed") +
+  geom_pointrange() +
+  scale_x_log10() +
+  facet_wrap(~ outcome, ncol = 1) +
+  labs(
+    x = "Hazard ratio vs placebo (log scale)",
+    y = NULL
+  )
+```

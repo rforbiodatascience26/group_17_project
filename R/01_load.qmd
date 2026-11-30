@@ -1,18 +1,22 @@
 ---
 title: "01_load.qmd"
-format: html
+format:
+  html:
+    embed-resources: true
 editor: visual
 ---
 
-### Library loading
+# Load
+
+## Library loading
 
 ```{r}
 library(tidyverse)
 ```
 
-### Data retrival
+## Data retrival
 
-First, we created a local directory to store the data in. For reproducibility, the dataset was then programmatically retrieved directly from the hbiostat online repository. Lastly, the data was loaded into the R environment. To avoid overwriting the directory or file every time the code is run, we included if-statements to check whether the directory or file already exist. This way, the directory is only created and the file is only downloaded if they don't already exist.
+First, a local directory was created to store the data. For reproducibility, the dataset was then programmatically retrieved directly from the hbiostat online repository. Lastly, the data was loaded into the R environment. To avoid overwriting the directory or file every time the code is run, we included if-statements to check whether the directory or file already exist. This way, the directory is only created and the file is only downloaded if they don't already exist.
 
 ```{r}
 raw_dir <- "../data/_raw/"
@@ -37,13 +41,13 @@ load(file = str_c(raw_dir, data_file))
 
 ```
 
-### Data conversion
+## Data conversion
 
 For transparency and accessibility outside of R, the data was converted into a csv-file.
 
 ```{r}
 data_dir <- "../data/"
-data_conv <- "01_cancer_data.csv"
+data_conv <- "01_cancer_data_load.csv"
 
 write_csv(
   x = prostate,

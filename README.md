@@ -1,15 +1,27 @@
 # R for Bio Data Science Project - Group 17
 
-## Overview
+## Contributors
+
+| Name                                       | Student number | GitHub username |
+|--------------------------------------------|----------------|-----------------|
+| Tijn Friederich                            | s262015        | DTUTWFriederich |
+| Caroline Aroha Schmidt Morthorst Rasmussen | s215120        | CR-Biotech      |
+| Andrea López Martinez                      | s243342        | andrealomar     |
+| Marc Magem Planàs                          | s253362        | mmagemm         |
+
+
+## Presentation link
+
+View the presentation slides [here](https://raw.githack.com/rforbiodatascience26/group_17_project/refs/heads/main/doc/presentation.html)
 
 
 ## Dataset
 
 The dataset used for this project was obtained from the Vanderbilt University Department of Biostatistics data repository (https://hbiostat.org/data/). After a comprehensive search, it was selected for its manageable size, untidiness, and potential for extracting relevant biological insights, despite its historical origins.
 
-The data comes from a clinical trial conducted around 1980 (Byar & Green, 1980; PMID: 7013866). During the 1970s and 1980s, high-dose estrogen therapy was used as a conventional hormonal therapy to suppress serum testosterone levels and diminish prostate tumours progression.
+The data comes from a clinical trial conducted around 1980 (Byar & Green, 1980; PMID: 7013866). During the 1970s and 1980s, high-dose estrogen therapy was used as a conventional hormonal therapy to suppress serum testosterone levels and diminish prostate tumour progression.
 
-However, this treatment led to some side effects, being cardiovascular complications the most prevalent and severe. The objective of this project is to study the relationship between estrogen therapy, patient characteristics, and cardiovascular events, and assess how treatment impacted survival.
+However, this treatment led to some side effects, with cardiovascular complications being the most prevalent and severe. The objective of this project is to study the relationship between estrogen therapy, patient characteristics, and cardiovascular events, and assess how treatment impacted survival.
 
 The dataset contains N = 502 observations across 18 variables:
 
@@ -35,18 +47,6 @@ The dataset contains N = 502 observations across 18 variables:
 | `sdate` | Date of study                                  | Numeric     |
 
 
-## Project structure
+## AI Use Declaration
 
-
-## How to run
-
-
-## Contributors
-
-| Name                                       | Student number | GitHub username |
-|--------------------------------------------|----------------|-----------------|
-| Tijn Friederich                            | s262015        | DTUTWFriederich |
-| Caroline Aroha Schmidt Morthorst Rasmussen | s215120        | CR-Biotech      |
-| Andrea López Martinez                      | s243342        | andrealomar     |
-| Marc Magem Planàs                          | s253362        | mmagemm         |
-
+AI tools (Gemini, Claude, ChatGPT) were used to assist with parts of the code and documentation. They were mainly applied for brainstorming ideas, conceptual understanding of code functions, and troubleshooting. The tools were used throughout the project process to offer suggestions and explanations, particularly when encountering challenges. This support helped move the project forward and made the workflow more efficient. All code was reviewed, tested and maintained by the project authors.
