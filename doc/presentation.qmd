@@ -81,14 +81,6 @@ Clinical trail cohort:
 
 -------------------------------------------------------------------------------
 
-### Methods
-
-![](images/methodology.png){fig-align="center"}
-
-
-
--------------------------------------------------------------------------------
-
 ### Data description
 
 (Caroline's tables or Andrea's plots)
@@ -123,12 +115,8 @@ Analysis:
 
 ### Is estrogen treatment effective against prostate cancer?
 
-*Main finding*
-::: {layout-ncol=2}
-![](images/06_plot_overall_survival_by_estrogen_treatment.png){fig-align="center" width="50%"}
 
-![](images/06_1mg_vs_placebo.png){width="50%"}
-:::
+![](images/06_1mg_vs_placebo.png){fig-align="center"}
 
 
 
