@@ -53,6 +53,8 @@ execute:
 
 - Evaluate the impact of estrogen therapy and cardiovascular complications on survival across patient profiles.
 
+![](images/prostate_cancer_cells.png){fig-align="center" width="60%"}
+
 -------------------------------------------------------------------------------
 
 ### Methods
@@ -63,11 +65,21 @@ execute:
 
 - Cleaning steps: Columns were renamed for clarity. Systolic and diastolic blood pressure were recorded in units of 10 mmHg (a historical shorthand convention). Columns are converted to mmHg.
 
-- Derived variables: Age groups, clinical categorization of blood pressure levels, pulse pressure, mean arterial pressure, and death cause categories. 
+- Derived variables: Age groups, clinical categorization of blood pressure levels, pulse pressure, mean arterial pressure, and death cause categories.
+
+![](images/data_variables.png){fig-align="center" width="60%"}
 
 -------------------------------------------------------------------------------
 
 ### Methods
+
+![](images/methodology.png){fig-align="center"}
+
+
+
+-------------------------------------------------------------------------------
+
+### Methods II
 
 3 questions that we want to answer:
 
@@ -81,13 +93,6 @@ Analysis:
 - Group comparisons: log-rank test (global), then pairwise
 - Cox model
 (this needs more explanation)
-
-
--------------------------------------------------------------------------------
-
-### Methods II
-
-![](images/methodology.png){fig-align="center"}
 
 
 
