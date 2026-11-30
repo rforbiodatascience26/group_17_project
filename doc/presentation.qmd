@@ -9,7 +9,7 @@ format:
   revealjs:
     embed-resources: true
     theme: sky
-    logo: DTU_logo.png
+    logo: images/DTU_logo.png
     footer: "R for Bio Data Science - Group 17 Project"
     code-block-height: 500px
     smaller: true
@@ -55,19 +55,45 @@ execute:
 
 -------------------------------------------------------------------------------
 
-### Materials and methods
+### Methods
+
+- Software R packages: tidyverse, survival, broom, survminer, tibble
+- Key variables: 
+- Cleaning steps:
+- Derived variables:
+
+-------------------------------------------------------------------------------
+
+### Methods
+
+3 questions that we want to answer:
+- Is estrogen treatment effective against prostate cancer?
+- Does estrogen therapy increase cardiovascular problems?
+- Is age a rellevant factor for treatment efectiveness or developing cardiovascular problems?
+
+Analysis:
+
+- Survival analysis: Kaplan meier curves
+- Group comparisons: log-rank test (global), then pairwise
+- Cox model
+(this needs more explanation)
 
 
 -------------------------------------------------------------------------------
 
 ### Data description I
 
+- 502 patients, about 125 per treatment (354 deaths and 148 censored)
+- 4 treatments: placebo, 0.2 mg estrogen, 1.0 mg estrogen and 5.0 mg estrogen
+
+(caroline's tables or andrea's plots)
 
 
 -------------------------------------------------------------------------------
 
 ### Data description II
 
+(caroline's tables or andrea's plots)
 
 
 -------------------------------------------------------------------------------
@@ -105,17 +131,24 @@ execute:
 
 -------------------------------------------------------------------------------
 
-### Results
+### Results 
 
+probably some analysis part will need more space
 
 
 -------------------------------------------------------------------------------
 
 ### Conclusion
 
-- Main findings
-- Limitations
-- Potential future steps
+*Main findings*
+- 
+
+*Limitations*
+- Analysis performed is mainly exploratory
+Censoring?
+  
+*Potential future steps*
+- Many patient data included in the dataset can be further used to extract new or more strong biological insights
 
 -------------------------------------------------------------------------------
 
@@ -124,3 +157,5 @@ execute:
 -------------------------------------------------------------------------------
 
 ## Reference
+
+https://www.emilyzabor.com/survival-analysis-in-r.html

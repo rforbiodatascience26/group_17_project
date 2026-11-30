@@ -1,8 +1,12 @@
 ---
 title: "04_describe"
-format: html
+format:
+  html:
+    embed-resources: true
 editor: visual
 ---
+
+# Describe
 
 ## Load libraries and data
 
@@ -10,29 +14,223 @@ editor: visual
 library("tidyverse")
 library("table1")
 
-cancer_data_augmented <- read_csv(file = "../data/03_cancer_data_augmented.csv", 
-                        show_col_types = FALSE)
+cancer_data_aug <- read_csv(file = "../data/03_cancer_data_aug.csv",
+                            show_col_types = FALSE)
 ```
 
 ## Overview tables
 
 ```{r}
-# Regarding age and weight, the different treatment groups have similar averages, suggesting that the composition of the groups in terms of age and weight are similar too. This is good for the statistical strength of the data. Overrepresentation of certain characteristics within treatment groups can be confounding factors, making it difficult to separate treatment effects from the effects caused by these characteristics.
-# Regarding the heart disease history, however, the distribution between people with and without a history of hear disease varies a little more between groups. The treatment group with 1.0 mg estrogen, in particular, differs the most from the other groups.
-
-cancer_data_augmented |>
+cancer_data_aug |>
   mutate(heart_disease_history = factor(heart_disease_history)) |>
-  table1(x = formula(~ age + weight + heart_disease_history | estrogen_treatment),
-         data = _)
+  table1(
+    x = formula(~ age + weight + heart_disease_history | estrogen_treatment),
+    data = _
+    )
 ```
 
-```{r}
-# Among all treatment groups, there are more patients dead than alive at the time the data was derived. However, the mortality percentage is notably lower in the treatment group with 1.0 mg estrogen compared to the other groups.
+Regarding age and weight, the different treatment groups have similar averages, suggesting that the composition of the groups in terms of age and weight are similar too. This is good for the statistical strength of the data. Over-representation of certain characteristics within treatment groups can be confounding factors, making it difficult to separate treatment effects from the effects caused by these characteristics.
+Regarding the heart disease history, however, the distribution between people with and without a history of heart disease varies a little more between groups. The treatment group with 1.0 mg estrogen, in particular, differs the most from the other groups.
 
-cancer_data_augmented |>
-  mutate(death_cause_simp = factor(death_cause_simp, levels =  c("prostatic cancer", "other cancer", "cardiorespiratory disease", "other non-cancer", "unknown cause"))) |>
-  table1(x = formula(~ vital_status + death_cause_simp | estrogen_treatment),
-         data = _)
+```{r}
+cancer_data_aug |>
+  mutate(
+    death_cause_simp = factor(
+      death_cause_simp,
+      levels =  c("prostatic cancer", "other cancer", "cardiorespiratory disease", "other non-cancer", "unknown cause")
+      )
+    ) |>
+  table1(
+    x = formula(~ vital_status + death_cause_simp | estrogen_treatment),
+    data = _
+    )
+```
+Among all treatment groups, there are more patients dead than alive at the time the data was generated. However, the mortality is notably lower in the treatment group with 1.0 mg estrogen compared to the other groups.
+
+#### Count patients in each treatment group
+
+```{r}
+treatment_count <- cancer_data_aug |>
+  count(estrogen_treatment) |>
+  mutate(
+    percentage = n / sum(n) * 100
+  )
+
+treatment_count
+
+```
+
+#### Count patients according to age
+
+```{r}
+patient_parameters <- cancer_data_aug |>
+  select(
+    estrogen_treatment,
+    age,
+    systolic_bp,
+    diastolic_bp,
+    weight,
+    serum_hemoglobin,
+    primary_tumor_size,
+    prostatic_acid_phosphatase
+  ) |>
+  pivot_longer(
+    cols = -estrogen_treatment,
+    names_to = "parameter",
+    values_to = "value"
+  )
+
+ggplot(patient_parameters,
+       aes(x = estrogen_treatment,
+           y = value,
+           fill = estrogen_treatment)) +
+  geom_boxplot() +
+  facet_wrap(~ parameter, scales = "free_y") +
+  labs(title = "Patient characteristics by estrogen treatment",
+       x = "Estrogen treatment",
+       y = "Value") +
+  theme_minimal() +
+  theme(legend.position = "none",
+        strip.text = element_text(face = "bold"))
+```
+
+#### Prostatic acid phosphatase (PAP) levels per treatment
+
+```{r}
+ggplot(cancer_data_aug,
+       aes(x = estrogen_treatment,
+           y = log1p(prostatic_acid_phosphatase),
+           fill = estrogen_treatment)) +
+  geom_boxplot() +
+  labs(x = "Treatment",
+       y = "Log-transformed PAP",
+       title = "Prostatic acid phosphatase by treatment") +
+  theme_minimal()
+```
+
+#### Relationship of PAP levels with bone metastasis
+
+```{r}
+ggplot(cancer_data_aug,
+       aes(x = factor(bone_metastasis),
+           y = log1p(prostatic_acid_phosphatase))) +
+  geom_boxplot(fill = "lightblue") +
+  labs(title = "PAP by bone metastasis",
+       x = "Bone metastasis",
+       y = "Log-transformed PAP") +
+  theme_minimal()
+```
+
+#### PAP vs. cancer stage
+
+```{r}
+ggplot(cancer_data_aug,
+       aes(x = factor(stage),
+           y = log1p(prostatic_acid_phosphatase))) +
+  geom_boxplot(fill = "purple") +
+  labs(title = "PAP by cancer stage",
+       x = "Cancer stage",
+       y = "Log-transformed PAP") +
+  theme_minimal()
+```
+
+#### History of cardiovascular disease
+
+```{r}
+heart_history_plot <- cancer_data_aug |>
+  group_by(estrogen_treatment,
+           heart_disease_history) |>
+  summarise(n = n(),
+            .groups = "drop") |>
+  group_by(estrogen_treatment) |>
+  mutate(percentage = n / sum(n) * 100)
+
+ggplot(heart_history_plot,
+       aes(x = estrogen_treatment,
+           y = percentage,
+           fill = factor(heart_disease_history))) +
+  geom_col() +
+  labs(title = "History of cardiovascular disease by treatment",
+       x = "Estrogen treatment",
+       y = "Percentage of patients",
+       fill = "Heart disease history") +
+  scale_fill_discrete(labels = c("No", "Yes")) +
+  theme_minimal()
+```
+
+#### Count patients with a history of cardiovascular disease
+
+```{r}
+ggplot(cancer_data_aug, 
+       aes(x = age)) +
+  geom_histogram(binwidth = 5)
+```
+
+#### Counting patients 
+
+```{r}
+cancer_data_aug |>
+  select(estrogen_treatment,
+         age_group,
+         BP_Classification,
+         heart_disease_history) |>
+  mutate(across(everything(),
+                as.character)) |>
+  pivot_longer(-estrogen_treatment,
+               names_to = "parameter",
+               values_to = "category") |>
+  count(estrogen_treatment,
+        parameter,
+        category) |>
+  ggplot(aes(x = estrogen_treatment,
+             y = n,
+             fill = category)) +
+  geom_col(position = "dodge") +
+  facet_wrap(~parameter, scales = "free_y") +
+  labs(title = "Baseline cardiovascular characteristics",
+       x = "Estrogen treatment",
+       y = "Number of patients",
+       fill = "Category") +
+  theme_minimal()
+```
+
+#### Cardiovascular risk score
+
+```{r}
+cancer_data_aug <- cancer_data_aug |>
+  mutate(
+    cv_risk_score =
+      (age >= 65) +
+      (systolic_bp >= 140 | diastolic_bp >= 90) +
+      (heart_disease_history == 1)
+    )
+
+cancer_data_aug |>
+  ggplot(aes(x = factor(estrogen_treatment),
+             fill = factor(cv_risk_score))) +
+  geom_bar(position = "fill") +
+  scale_y_continuous(labels = scales::label_percent()) +
+  labs(title = "Baseline cardiovascular risk by treatment",
+       x = "Estrogen treatment",
+       y = "Proportion of patients",
+       fill = "CV risk score") +
+  theme_minimal()
+```
+
+#### Treatment vs placebo
+
+```{r}
+cancer_data_aug |>
+  mutate(outcome = coalesce(death_cause_simp, "No recorded death cause")) |>
+  ggplot(aes(x = factor(estrogen_treatment),
+             fill = outcome)) +
+  geom_bar(position = "fill") +
+  scale_y_continuous(labels = scales::label_percent()) +
+  labs(title = "Mortality outcomes by estrogen treatment",
+       x = "Estrogen treatment",
+       y = "Proportion of patients",
+       fill = "Outcome") +
+  theme_minimal()
 ```
 
 ## Cause of death by treatment

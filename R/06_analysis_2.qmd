@@ -1,8 +1,14 @@
 ---
 title: "06_analysis_2"
-format: html
+format:
+  html:
+    embed-resources: true
 editor: visual
 ---
+
+# Analysis II: Overall survival
+
+## How does estrogen treatment dose affect overall survival in prostate cancer patients?
 
 ## Load libraries and data
 
@@ -10,32 +16,159 @@ editor: visual
 library("tidyverse")
 library("survival")
 library("broom")
+library("survminer")
+library("tibble")
 
-cancer_data_augmented <- read_csv(file = "../data/03_cancer_data_augmented.csv", 
-                        show_col_types = FALSE)
+cancer_data_aug <- read_csv(file = "../data/03_cancer_data_aug.csv", 
+                            show_col_types = FALSE)
 ```
 
-### Kaplan-Meier survival estimate
+## Kaplan-Meier survival estimate
+
+Determine what fraction of patients remain alive upon time for each treatment.
 
 ```{r}
-# Comes from https://www.emilyzabor.com/survival-analysis-in-r.html
-
-cancer_data_augmented <- cancer_data_augmented |>
+cancer_data_aug <- cancer_data_aug |>
   mutate(
     event = if_else(vital_status == "dead", 1, 0)
   )
 
-surv_fit <- cancer_data_augmented |> survfit(Surv(time = follow_up_months, event = event) ~ estrogen_treatment, data = _)
-
+surv_fit <- cancer_data_aug |>
+  survfit(
+    Surv(
+      time = follow_up_months,
+      event = event) ~ estrogen_treatment,
+    data = _
+    )
 ```
 
 ```{r}
-# Using broom-package with tidy() function
 surv_data <- surv_fit |>
   tidy()
 
 surv_data |>
-  ggplot(aes(x = time, y = estimate, colour = strata)) +
-  geom_step()
-  
+  ggplot(aes(x = time,
+             y = estimate,
+             colour = strata)) +
+  geom_step() +
+  labs(title = "Overall survival by estrogen treatment",
+       x = "Follow-up time (months)",
+       y = "Survival probability",
+       colour = "Treatment", 
+       fill = "Treatment") +
+  scale_colour_discrete(labels = c("0.2 mg estrogen", "1.0 mg estrogen", "5.0 mg estrogen", "Placebo")) +
+  theme(legend.position = "bottom")
+```
+
+Survival curve comparing only 1mg estrogen treatment with placebo
+
+```{r}
+surv_data |>
+  filter(
+    strata %in% c("estrogen_treatment=placebo", "estrogen_treatment=1.0 mg estrogen")
+    ) |>
+  ggplot(aes(x = time,
+             y = estimate,
+             colour = strata)) +
+  geom_step() +
+  labs(title = "Overall survival: 1.0 mg estrogen vs placebo",
+       x = "Follow-up time (months)",
+       y = "Survival probability",
+       colour = "Treatment") +
+  scale_colour_discrete(labels = c("1.0 mg estrogen", "Placebo")) +
+  theme(legend.position = "bottom")
+```
+
+## Comparing survival between treatment groups
+
+Statistical test to check survival curve differences across treatments. Commonly known also as log-rank test. Compares expected vs observed deaths in a chi-square test.
+
+```{r}
+survdiff(Surv(follow_up_months, event) ~ estrogen_treatment,
+         data = cancer_data_aug)
+```
+
+Survival differs significantly across the four tested treatments. The number of observed deaths for 1 mg estrogen treatment is way lower than the expected, suggesting a positive effect. However, this is a global test. To check if 1mg estrogen has significant differences with other treatments, a pairwise log-rank test can be used.
+
+```{r}
+# From https://rpkgs.datanovia.com/survminer/index.html, using surminer package.
+
+pairwise_survdiff(Surv(follow_up_months, event) ~ estrogen_treatment,
+                  data = cancer_data_aug,
+                  p.adjust.method = "BH")
+```
+
+1mg estrogen treatment differs from both placebo and the rest of the estrogen treatment concentrations.
+
+## Cox regression model
+
+Measure how strongly each estrogen dose changes the risk of death compared to placebo.
+
+```{r}
+cancer_data_aug <- cancer_data_aug |>
+  mutate(
+    estrogen_treatment = relevel(factor(estrogen_treatment), ref = "placebo")
+  )
+
+cox_adj <- coxph(
+  Surv(follow_up_months, event) ~ estrogen_treatment + 
+    strata(age_group) + 
+    stage + 
+    weight,
+  data = cancer_data_aug
+)
+
+tidy(cox_adj, exponentiate = TRUE, conf.int = TRUE)
+```
+
+The estimate in the table refers to the hazard ratio of death compared to placebo. An HR \<1 suggests better survival than placebo; HR \>1 suggest worse survival than placebo. Cox adjusted model was used so age, stage and weight factors, that usually predict death, were also included.
+
+Finally, a proportional hazards test is done to check if the hazard ratios for each predictor stay roughly constant over follow-up time. All p-values are above 0.05, showing no difference.
+
+```{r}
+cox.zph(cox_adj)
+```
+
+## 1, 2 and 5 year (12, 24, 60 months) survival across treatments
+
+To represent the 1, 2 and 5 year survival, we get the estimates, confidence intervals, and risk counts into separate vectors and combine them into a tibble. Then the tibble is used for plotting
+
+```{r}
+surv_summary <- summary(surv_fit,
+                        times = c(12, 24, 60),
+                        extend = TRUE)
+
+surv_at_times <- with(surv_summary,
+                      tibble(
+                        treatment = str_remove(as.character(strata), "^estrogen_treatment="),
+                        time = time,
+                        n_risk = n.risk,
+                        surv = surv,
+                        lower = lower,
+                        upper = upper
+                        )
+                      )
+
+surv_at_times
+```
+
+```{r}
+ggplot(surv_at_times, 
+       aes(x = factor(time), 
+           y = surv, 
+           fill = treatment)) +
+  geom_col(position = position_dodge(width = 0.8), 
+           width = 0.7) +
+  geom_errorbar(aes(ymin = lower, 
+                    ymax = upper),
+                position = position_dodge(width = 0.8),
+                width = 0.2) +
+  scale_y_continuous(limits = c(0, 1), 
+                     labels = scales::percent_format()) +
+  labs(title = "Survival probability at 12, 24, and 60 months by treatment",
+       x = "Follow-up time (months)",
+       y = "Survival probability (95% CI)",
+       fill = "Treatment") +
+  theme_minimal() + 
+  theme(legend.position = "bottom")
 ```
