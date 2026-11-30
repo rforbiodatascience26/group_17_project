@@ -124,12 +124,11 @@ Analysis:
 
 - Most deaths are associated to prostate but also cardiorespiratory diseases
 
-::: {.column width="60%"}
 ::: {layout-ncol=2}
 ![](images/cause_death_treatment.png){width="50%"}
 
 ![](images/07_plot_follow_up_time_survival_probability.png){width="50%"}
-
+:::
 -   Estrogen treatment (1.0 mg and 5.0 mg) lowers prostate cancer deaths compared to placebo.
 -   5.0 mg estrogen has the worst cardiorespiratory survival.
 
