@@ -70,22 +70,15 @@ execute:
 ### Data description
 
 Clinical trail cohort:
+
 - 502 patients, about 125 per treatment (354 deaths and 148 censored)
 - 4 treatments: placebo, 0.2 mg estrogen, 1.0 mg estrogen and 5.0 mg estrogen
 
-![](images/data_variables.png){width="75%"}
+![](images/data_variables.png){fig-align="center" width="75%"}
 
-- Dataset provided limited biological contex
+- Dataset provided limited biological context
 - Key variables: Estrogen treatment, age, death state and cause, and those related to cardiovascular status.
 - Derived variables: Age groups and death cause categories.
-
--------------------------------------------------------------------------------
-
-### Methods
-
-![](images/methodology.png){fig-align="center"}
-
-
 
 -------------------------------------------------------------------------------
 
@@ -115,36 +108,50 @@ Analysis:
 
 - Survival analysis: Kaplan meier curves
 - Group comparisons: log-rank test (global), then pairwise
-- Cox model
-(this needs more explanation)
-
+- Cox model and forest plot
 
 -------------------------------------------------------------------------------
 
 ### Is estrogen treatment effective against prostate cancer?
 
-*Main finding*
-::: {layout-ncol=2}
-![](images/06_plot_overall_survival_by_estrogen_treatment.png){fig-align="center" width="50%"}
+*1.0 mg estrogen treatment shows improved survival probability compared to placebo*
 
-![](images/06_1mg_vs_placebo.png){width="50%"}
+::: {layout-ncol=2}
+![](images/06_plot_overall_survival_by_estrogen_treatment.png){width="30%"}
+
+![](images/survival_probability.png){width="30%"}
 :::
 
-
-
-
--   Here we can write extracting information.
--   Here we can write extracting information.
+-   No clear benefit for 0.2 mg and 5.0 mg over placebo.
+-   Log-rank test: Chi-square 9.1, df= 3, p=0.03.
+-   Pairwise comparisons showed statistical diferences between 1 mg treatment againts all others.
 
 -------------------------------------------------------------------------------
 
 ### Does estrogen therapy increase cardiovascular problems?
 
-![](images/07_plot_hazzard_ratio_vs_placebo.png){fig-align="center"}
+- Most deaths are associated to prostate but also cardiorespiratory diseases
+
+::: {.column width="60%"}
+::: {layout-ncol=2}
+![](images/cause_death_treatment.png){width="50%"}
+
+![](images/07_plot_follow_up_time_survival_probability.png){width="50%"}
+
+-   Estrogen treatment (1.0 mg and 5.0 mg) lowers prostate cancer deaths compared to placebo.
+-   5.0 mg estrogen has the worst cardiorespiratory survival.
 
 
--   Here we can write extracting information.
--   Here we can write extracting information.
+-------------------------------------------------------------------------------
+
+### Cox model
+
+- 5.0 mg estrogen treatment  brings elevated cardiorespiratory risk that cancels out prostate cancer benefits
+
+![](images/07_plot_hazzard_ratio_vs_placebo.png){fig-align="center" width="30%"}
+
+-   1.0 mg estrogen as the optimal dose
+-   0.2 mg estrogen shows no effect compared with placebo
 
 -------------------------------------------------------------------------------
 
@@ -156,11 +163,6 @@ Analysis:
 -   Here we can write extracting information.
 -   Here we can write extracting information.
 
--------------------------------------------------------------------------------
-
-### Results 
-
-probably some analysis part will need more space
 
 
 -------------------------------------------------------------------------------
@@ -171,7 +173,7 @@ probably some analysis part will need more space
 - 
 
 *Limitations*
-- Analysis performed is mainly exploratory
+- Exploratory analysis
 Censoring?
   
 *Potential future steps*
