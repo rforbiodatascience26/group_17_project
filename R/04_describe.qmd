@@ -45,16 +45,12 @@ cancer_data_aug |>
     data = _
     )
 ```
+Among all treatment groups, there are more patients dead than alive at the time the data was generated. However, the mortality is notably lower in the treatment group with 1.0 mg estrogen compared to the other groups.
 
 #### Count patients in each treatment group
 
 ```{r}
-glimpse(cancer_data_augmented)
-
-nrow(cancer_data_augmented)
-n_distinct(cancer_data_augmented$patient_num)
-
-treatment_count <- cancer_data_augmented |>
+treatment_count <- cancer_data_aug |>
   count(estrogen_treatment) |>
   mutate(
     percentage = n / sum(n) * 100
@@ -67,12 +63,12 @@ treatment_count
 #### Count patients according to age
 
 ```{r}
-patient_parameters <- prostate_cancer |>
+patient_parameters <- cancer_data_aug |>
   select(
     estrogen_treatment,
     age,
-    systolic_bp_10,
-    diastolic_bp_10,
+    systolic_bp,
+    diastolic_bp,
     weight,
     serum_hemoglobin,
     primary_tumor_size,
@@ -83,33 +79,25 @@ patient_parameters <- prostate_cancer |>
     names_to = "parameter",
     values_to = "value"
   )
+
 ggplot(patient_parameters,
        aes(x = estrogen_treatment,
            y = value,
            fill = estrogen_treatment)) +
-
   geom_boxplot() +
-
   facet_wrap(~ parameter, scales = "free_y") +
-
-  labs(
-    title = "Patient characteristics by estrogen treatment",
-    x = "Estrogen treatment",
-    y = "Value"
-  ) +
-
+  labs(title = "Patient characteristics by estrogen treatment",
+       x = "Estrogen treatment",
+       y = "Value") +
   theme_minimal() +
-
-  theme(
-    legend.position = "none",
-    strip.text = element_text(face = "bold")
-  )
+  theme(legend.position = "none",
+        strip.text = element_text(face = "bold"))
 ```
 
-#### prostatic acid phosphatase (PAP) levels per treatment
+#### Prostatic acid phosphatase (PAP) levels per treatment
 
 ```{r}
-ggplot(cancer_data_augmented,
+ggplot(cancer_data_aug,
        aes(x = estrogen_treatment,
            y = log1p(prostatic_acid_phosphatase),
            fill = estrogen_treatment)) +
@@ -123,7 +111,7 @@ ggplot(cancer_data_augmented,
 #### Relationship of PAP levels with bone metastasis
 
 ```{r}
-ggplot(cancer_data_augmented,
+ggplot(cancer_data_aug,
        aes(x = factor(bone_metastasis),
            y = log1p(prostatic_acid_phosphatase))) +
   geom_boxplot(fill = "lightblue") +
@@ -136,8 +124,7 @@ ggplot(cancer_data_augmented,
 #### PAP vs. cancer stage
 
 ```{r}
-
-ggplot(cancer_data_augmented,
+ggplot(cancer_data_aug,
        aes(x = factor(stage),
            y = log1p(prostatic_acid_phosphatase))) +
   geom_boxplot(fill = "purple") +
@@ -147,42 +134,34 @@ ggplot(cancer_data_augmented,
   theme_minimal()
 ```
 
-This two above are redundant
-
 #### History of cardiovascular disease
 
 ```{r}
-heart_history_plot <- prostate_cancer |>
-  group_by(estrogen_treatment, heart_disease_history) |>
-  summarise(n = n(), .groups = "drop") |>
+heart_history_plot <- cancer_data_aug |>
+  group_by(estrogen_treatment,
+           heart_disease_history) |>
+  summarise(n = n(),
+            .groups = "drop") |>
   group_by(estrogen_treatment) |>
-  mutate(
-    percentage = n / sum(n) * 100
-  )
+  mutate(percentage = n / sum(n) * 100)
 
 ggplot(heart_history_plot,
        aes(x = estrogen_treatment,
            y = percentage,
            fill = factor(heart_disease_history))) +
-
   geom_col() +
-
-  labs(
-    title = "History of cardiovascular disease by treatment",
-    x = "Estrogen treatment",
-    y = "Percentage of patients",
-    fill = "Heart disease history"
-  ) +
-
+  labs(title = "History of cardiovascular disease by treatment",
+       x = "Estrogen treatment",
+       y = "Percentage of patients",
+       fill = "Heart disease history") +
   scale_fill_discrete(labels = c("No", "Yes")) +
-
   theme_minimal()
 ```
 
 #### Count patients with a history of cardiovascular disease
 
 ```{r}
-ggplot(prostate_cancer, 
+ggplot(cancer_data_aug, 
        aes(x = age)) +
   geom_histogram(binwidth = 5)
 ```
@@ -190,136 +169,66 @@ ggplot(prostate_cancer,
 #### Counting patients 
 
 ```{r}
-library(tidyverse)
-
-cancer_data_augmented |>
-  select(estrogen_treatment, age_group,
-         BP_Classification, heart_disease_history) |>
-  mutate(across(everything(), as.character)) |>
-  pivot_longer(
-    -estrogen_treatment,
-    names_to = "parameter",
-    values_to = "category"
-  ) |>
-  count(estrogen_treatment, parameter, category) |>
-  ggplot(aes(x = estrogen_treatment, y = n, fill = category)) +
+cancer_data_aug |>
+  select(estrogen_treatment,
+         age_group,
+         BP_Classification,
+         heart_disease_history) |>
+  mutate(across(everything(),
+                as.character)) |>
+  pivot_longer(-estrogen_treatment,
+               names_to = "parameter",
+               values_to = "category") |>
+  count(estrogen_treatment,
+        parameter,
+        category) |>
+  ggplot(aes(x = estrogen_treatment,
+             y = n,
+             fill = category)) +
   geom_col(position = "dodge") +
   facet_wrap(~parameter, scales = "free_y") +
-  labs(x = "Estrogen treatment", y = "Number of patients",
-       fill = "Category",
-       title = "Baseline cardiovascular characteristics") +
+  labs(title = "Baseline cardiovascular characteristics",
+       x = "Estrogen treatment",
+       y = "Number of patients",
+       fill = "Category") +
   theme_minimal()
 ```
 
 #### Cardiovascular risk score
 
 ```{r}
-cancer_data_augmented <- cancer_data_augmented |>
+cancer_data_aug <- cancer_data_aug |>
   mutate(
     cv_risk_score =
       (age >= 65) +
       (systolic_bp >= 140 | diastolic_bp >= 90) +
       (heart_disease_history == 1)
-  )
-unique(cancer_data_augmented$heart_disease_history)
-cancer_data_augmented |>
+    )
+
+cancer_data_aug |>
   ggplot(aes(x = factor(estrogen_treatment),
              fill = factor(cv_risk_score))) +
   geom_bar(position = "fill") +
   scale_y_continuous(labels = scales::label_percent()) +
-  labs(x = "Estrogen treatment", y = "Proportion of patients",
-       fill = "CV risk score",
-       title = "Baseline cardiovascular risk by treatment") +
+  labs(title = "Baseline cardiovascular risk by treatment",
+       x = "Estrogen treatment",
+       y = "Proportion of patients",
+       fill = "CV risk score") +
   theme_minimal()
 ```
 
 #### Treatment vs placebo
 
 ```{r}
-cancer_data_augmented |>
-  mutate(
-    outcome = coalesce(death_cause_simp, "No recorded death cause")
-  ) |>
-  ggplot(aes(x = factor(estrogen_treatment), fill = outcome)) +
+cancer_data_aug |>
+  mutate(outcome = coalesce(death_cause_simp, "No recorded death cause")) |>
+  ggplot(aes(x = factor(estrogen_treatment),
+             fill = outcome)) +
   geom_bar(position = "fill") +
   scale_y_continuous(labels = scales::label_percent()) +
-  labs(x = "Estrogen treatment", y = "Proportion of patients",
-       fill = "Outcome",
-       title = "Mortality outcomes by estrogen treatment") +
+  labs(title = "Mortality outcomes by estrogen treatment",
+       x = "Estrogen treatment",
+       y = "Proportion of patients",
+       fill = "Outcome") +
   theme_minimal()
 ```
-
-#### Survival at 1, 3, and 5 years
-
-```{r}
-library(tidyverse)
-library(survival)
-
-survival_data <- cancer_data_augmented |>
-  mutate(
-    event = as.integer(vital_status == "dead"),
-    follow_up_years = follow_up_months / 12
-  )
-
-km_fit <- survfit(
-  Surv(follow_up_years, event) ~ estrogen_treatment,
-  data = survival_data
-)
-
-summary(km_fit, times = c(1, 2, 5))
-```
-
-```{r}
-s <- summary(km_fit, times = c(1, 2, 5))
-
-survival_table <- tibble(
-  year = factor(s$time),
-  treatment = sub("estrogen_treatment=", "", s$strata),
-  survival = s$surv,
-  lower = s$lower,
-  upper = s$upper
-)
-
-survival_table
-```
-
-```{r}
-ggplot(survival_table,
-       aes(x = year, y = survival, fill = treatment)) +
-  geom_col(position = position_dodge(0.8), width = 0.7) +
-  geom_errorbar(
-    aes(ymin = lower, ymax = upper),
-    position = position_dodge(0.8),
-    width = 0.2
-  ) +
-  scale_y_continuous(labels = scales::label_percent()) +
-  labs(
-    title = "Overall survival by estrogen treatment",
-    x = "Follow-up (years)",
-    y = "Survival probability",
-    fill = "Treatment"
-  ) +
-  theme_minimal()
-```
-
-```{r}
-plot(
-  km_fit,
-  col = 1:4,
-  lwd = 2,
-  xlim = c(0, 5),
-  xlab = "Follow-up (years)",
-  ylab = "Survival probability"
-)
-
-legend(
-  "topright",
-  legend = names(km_fit$strata),
-  col = 1:4,
-  lwd = 2
-)
-
-abline(v = c(1, 2, 5), lty = 2, col = "grey")
-```
-Among all treatment groups, there are more patients dead than alive at the time the data was generated. However, the mortality is notably lower in the treatment group with 1.0 mg estrogen compared to the other groups.
-
