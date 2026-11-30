@@ -112,6 +112,8 @@ plot2 <- ggplot(df_cv,
     legend.position = "bottom",
     panel.grid.minor = element_blank()
   )
+ggsave("../doc/images/07_plot_follow_up_time_survival_probability.png", width = 8, height = 6, dpi = 300)
+
 ```
 
 0.2 mg estrogen may be too low to control the tumor. 5.0 mg estrogen controls the prostate tumor early, but also causes early cardiovascular deaths, so the benefit is cancelled out. 1 mg dose of estrogen therapy seems to give the highest survival. However, it is also worth noting that the 1 mg treatment group had notably fewer patients with a history of heart disease compared to the other groups.
@@ -219,4 +221,6 @@ ggplot(
     x = "Hazard ratio vs placebo (log scale)",
     y = NULL
   )
+ggsave("../doc/images/07_plot_hazzard_ratio_vs_placebo.png", width = 8, height = 6, dpi = 300)
+
 ```
