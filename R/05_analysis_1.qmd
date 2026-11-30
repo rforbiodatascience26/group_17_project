@@ -144,7 +144,6 @@ ggplot(data = without_NA,
   facet_wrap(vars(age_group)) +
   scale_y_continuous(trans='log10')
 ggsave("../doc/images/05_plot_estrogen_mean_arterial_pressure.png", width = 8, height = 6, dpi = 300)
-b
 ```
 
 In all groups, 1 mg estrogen seems to have a positive effect on the vital status of the patients
