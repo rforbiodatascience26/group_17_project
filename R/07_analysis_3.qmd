@@ -221,4 +221,6 @@ ggplot(
     x = "Hazard ratio vs placebo (log scale)",
     y = NULL
   )
+ggsave("../doc/images/07_plot_hazzard_ratio_vs_placebo.png", width = 8, height = 6, dpi = 300)
+
 ```
